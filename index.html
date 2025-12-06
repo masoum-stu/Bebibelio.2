@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Bible App v8</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #6d5dfc;
+      --primary-soft: #ebe9ff;
+      --bg: #f3f4ff;
+      --card-bg: #ffffff;
+      --text-main: #1f2233;
+      --text-muted: #6b6f7f;
+      --radius-lg: 24px;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Top Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px;
+      background: #ffffffcc;
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid #e2e4ff;
+      justify-content: center;
+    }
+
+    .tabs button {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #eef0ff;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .tabs button span.icon {
+      font-size: 18px;
+    }
+
+    .tabs button.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(109, 93, 252, 0.4);
+    }
+
+    .tabs button:hover {
+      transform: translateY(-1px);
+    }
+
+    #content {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .tab-content, .subpage {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .tab-content.active-page,
+    .subpage.active-page {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HOME LAYOUT */
+
+    .home-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top left, #9f8bff, #6d5dfc);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      color: #ffffff;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at bottom right, rgba(255,255,255,0.16), transparent);
+      pointer-events: none;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.22);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 30px;
+      margin: 4px 0 8px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.9;
+      max-width: 480px;
+    }
+
+    .hero-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero-tag {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.18);
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+      opacity: 0.95;
+      flex-wrap: wrap;
+    }
+
+    .hero-badges span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-verse {
+      margin-top: 20px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.2);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .hero-verse strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.9;
+    }
+
+    .hero-verse span {
+      font-style: italic;
+    }
+
+    .home-right {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    .quick-stats, .next-section {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .quick-stats h3,
+    .next-section h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .stat-pill {
+      background: var(--primary-soft);
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-pill .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-pill .value {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .next-links {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .next-links button {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 12px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: #f5f4ff;
+      font-size: 13px;
+      transition: background 0.15s ease;
+    }
+
+    .next-links button span.icon {
+      font-size: 16px;
+    }
+
+    .next-links button:hover {
+      background: #e6e2ff;
+    }
+
+    /* Section below hero: feature cards */
+
+    .home-section-title {
+      margin: 26px 4px 10px;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #1f2937;
+    }
+
+    .home-section-title small {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 16px 14px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef0ff;
+      font-size: 20px;
+    }
+
+    .feature-header h4 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .feature-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .feature-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ghost-link {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ghost-link:hover {
+      text-decoration: underline;
+    }
+
+    /* BACK BUTTON */
+    .back {
+      background: var(--primary);
+      color: white;
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    /* Bible, Children, AI, etc. */
+
+    h1.page-title {
+      font-size: 26px;
+      margin-top: 0;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .bible-layout {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bible-controls {
+      flex: 0 0 230px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .bible-controls label {
+      display: block;
+      font-size: 12px;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+
+    .bible-controls select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 999px;
+      border: 1px solid #d4d7ff;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    .verses-container {
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-soft);
+      max-height: 420px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .verse {
+      margin-bottom: 6px;
+    }
+
+    .ai-lock-box {
+      background: #fff4ff;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-window {
+      border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      padding: 12px;
+      box-shadow: var(--shadow-soft);
+      max-height: 260px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .message {
+      padding: 8px 10px;
+      border-radius: 12px;
+      max-width: 80%;
+      font-size: 14px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: white;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--primary-soft);
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chat-input textarea {
+      flex: 1;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid #d4d7ff;
+      resize: vertical;
+      min-height: 42px;
+    }
+
+    .chat-input button {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .children-layout {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .children-list {
+      flex: 0 0 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-btn {
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: 1px solid #dde0ff;
+      background: #f7f7ff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .story-btn:hover {
+      background: #ecebff;
+    }
+
+    .children-story {
+      flex: 1;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+    }
+
+    /* Songs / Videos layouts */
+
+    .media-page {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .media-item {
+      margin-top: 12px;
+    }
+
+    .media-item h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .media-item p {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .media-item audio,
+    .media-item video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+    }
+
+    /* Modal */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal {
+      background: #ffffff;
+      padding: 20px 20px 18px;
+      border-radius: 18px;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.5);
+      font-size: 14px;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      margin-bottom: 4px;
+      font-size: 20px;
+    }
+
+    .modal p {
+      margin: 4px 0;
+      color: var(--text-muted);
+    }
+
+    .modal ul {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .secondary-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      background: #f8f9ff;
+      cursor: pointer;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 900px) {
+      .home-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      #content {
+        padding-inline: 10px;
+      }
+      .feature-grid {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .tabs {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="tabs">
+    <button data-tab="home" class="active"><span class="icon">🏠</span> Home</button>
+    <button data-tab="bible"><span class="icon">📘</span> Bible</button>
+    <button data-tab="ai"><span class="icon">🤖</span> AI</button>
+    <button data-tab="children"><span class="icon">👶</span> Children</button>
+  </div>
+
+  <div id="content">
+    <!-- HOME TAB -->
+    <div id="home" class="tab-content active-page">
+      <div class="home-layout">
+        <section class="hero-card">
+          <div class="hero-pill">📖 Faith · Family · Scripture</div>
+          <h1 class="hero-title">Welcome to your AI Bible companion</h1>
+          <p class="hero-sub">
+            Explore worship songs, Bible videos, stories for children, and AI-powered study help — all from one simple, beautiful page.
+          </p>
+
+          <div class="hero-row">
+            <span class="hero-tag">🎵 Daily worship focus</span>
+            <span class="hero-tag">👶 Made for kids & families</span>
+            <span class="hero-tag">🤖 AI for questions & study</span>
+          </div>
+
+          <div class="hero-badges">
+            <span>✅ Offline-friendly demo</span>
+            <span>✅ GitHub Pages ready</span>
+          </div>
+
+          <div class="hero-verse">
+            <strong>Today's Verse · Psalm 23:1</strong>
+            <span>“The LORD is my shepherd; I shall not want.”</span>
+          </div>
+        </section>
+
+        <section class="home-right">
+          <div class="quick-stats">
+            <h3>At a glance</h3>
+            <div class="quick-grid">
+              <div class="stat-pill">
+                <span class="label">Songs</span>
+                <span class="value">4 demo tracks</span>
+              </div>
+              <div class="stat-pill">
+                <span class="label">Videos</span>
+                <span class="value">4 Bible clips</span>
+              </div>
+              <div class="stat-pill">
+                <span class="label">Children</span>
+                <span class="value">6 stories</span>
+              </div>
+              <div class="stat-pill">
+                <span class="label">Bible books</span>
+                <span class="value">Sample KJV set</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="next-section">
+            <h3>Jump back in</h3>
+            <div class="next-links">
+              <button onclick="openPage('songsPage')">
+                <span>Continue listening to songs</span>
+                <span class="icon">🎧</span>
+              </button>
+              <button onclick="openPage('videosPage')">
+                <span>Watch a Bible video</span>
+                <span class="icon">📺</span>
+              </button>
+              <button onclick="goToTab('bible')">
+                <span>Open Bible navigation</span>
+                <span class="icon">📖</span>
+              </button>
+              <button onclick="goToTab('ai')">
+                <span>Ask the AI assistant (demo)</span>
+                <span class="icon">🤖</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="home-section-title">
+        <span>Explore sections</span>
+        <small>Tap any tile below to open its dedicated page.</small>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">🎵</div>
+            <div>
+              <h4>Songs</h4>
+              <span>Worship & hymns</span>
+            </div>
+          </div>
+          <p>Listen to piano and instrumental hymn tracks like “Amazing Grace” (demo placeholders you can replace with your own audio files).</p>
+          <div class="feature-footer">
+            <button class="ghost-link" onclick="openPage('songsPage')">
+              Open songs <span>↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">🎬</div>
+            <div>
+              <h4>Videos</h4>
+              <span>Visual Bible stories</span>
+            </div>
+          </div>
+          <p>Show short Bible-themed clips and teaching moments in a safe space — great for families and small groups.</p>
+          <div class="feature-footer">
+            <button class="ghost-link" onclick="openPage('videosPage')">
+              Open videos <span>↗</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-header">
+            <div class="feature-icon">📚</div>
+            <div>
+              <h4>Stories</h4>
+              <span>Inspiring messages</span>
+            </div>
+          </div>
+          <p>Use short written stories to start conversations with kids about faith, prayer, and trusting God in daily life.</p>
+          <div class="feature-footer">
+            <button class="ghost-link" onclick="openPage('storiesPage')">
+              Read stories <span>↗</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- SONGS PAGE -->
+    <div id="songsPage" class="subpage">
+      <button class="back" onclick="goHome()">
+        <span>← Back to Home</span>
+      </button>
+      <div class="media-page">
+        <h1 class="page-title">🎵 Songs</h1>
+        <p class="page-subtitle">
+          These audio players point to files in the <code>songs/</code> folder. Replace the placeholders with your own MP3 hymns or worship music.
+        </p>
+
+        <div class="media-item">
+          <h3>Amazing Grace</h3>
+          <p>Classic hymn – demo slot. Replace <code>songs/amazing_grace.mp3</code> with your own audio.</p>
+          <audio controls>
+            <source src="songs/amazing_grace.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+
+        <div class="media-item">
+          <h3>Holy, Holy, Holy</h3>
+          <p>Hymn of praise – wired to <code>songs/holy_holy_holy.mp3</code>.</p>
+          <audio controls>
+            <source src="songs/holy_holy_holy.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+
+        <div class="media-item">
+          <h3>Be Thou My Vision</h3>
+          <p>Prayerful hymn – wired to <code>songs/be_thou_my_vision.mp3</code>.</p>
+          <audio controls>
+            <source src="songs/be_thou_my_vision.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+
+        <div class="media-item">
+          <h3>It Is Well With My Soul</h3>
+          <p>Comfort & trust – wired to <code>songs/it_is_well.mp3</code>.</p>
+          <audio controls>
+            <source src="songs/it_is_well.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEOS PAGE -->
+    <div id="videosPage" class="subpage">
+      <button class="back" onclick="goHome()">
+        <span>← Back to Home</span>
+      </button>
+      <div class="media-page">
+        <h1 class="page-title">🎬 Videos</h1>
+        <p class="page-subtitle">
+          Each player points to MP4 files in the <code>videos/</code> folder. Swap in your own Bible story videos to make this fully custom.
+        </p>
+
+        <div class="media-item">
+          <h3>Creation Story</h3>
+          <p>Slot for a “Days of Creation” style Bible video – <code>videos/creation.mp4</code>.</p>
+          <video controls>
+            <source src="videos/creation.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="media-item">
+          <h3>Psalm 23 Reflection</h3>
+          <p>Peaceful Scripture reading video – <code>videos/psalm23.mp4</code>.</p>
+          <video controls>
+            <source src="videos/psalm23.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="media-item">
+          <h3>Jesus Feeds the 5,000</h3>
+          <p>Kids’ Bible story animation – <code>videos/jesus_feeds_5000.mp4</code>.</p>
+          <video controls>
+            <source src="videos/jesus_feeds_5000.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="media-item">
+          <h3>Noah's Ark</h3>
+          <p>Animals & God’s promise – <code>videos/noah_ark.mp4</code>.</p>
+          <video controls>
+            <source src="videos/noah_ark.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORIES PAGE -->
+    <div id="storiesPage" class="subpage">
+      <button class="back" onclick="goHome()">
+        <span>← Back to Home</span>
+      </button>
+      <div class="media-page">
+        <h1 class="page-title">📖 Stories</h1>
+        <p class="page-subtitle">
+          Use short written stories like this as devotion starters, journal prompts, or family discussion ideas.
+        </p>
+        <div class="media-item">
+          <h3>Cast Your Cares</h3>
+          <p>
+            Sarah felt alone and worried about her future. One night she opened her Bible and read:
+            “Cast all your care upon him; for he careth for you.” She whispered a simple prayer,
+            “Jesus, help me.” From that day on, she still faced problems, but she did not face them alone.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIBLE TAB -->
+    <div id="bible" class="tab-content">
+      <h1 class="page-title">📘 Bible</h1>
+      <p class="page-subtitle">
+        Choose a book and chapter to read sample KJV verses. For a full Bible, expand the <code>bibleData</code> object in the script.
+      </p>
+      <div class="bible-layout">
+        <div class="bible-controls">
+          <label for="bookSelect">Book</label>
+          <select id="bookSelect"></select>
+          <label for="chapterSelect">Chapter</label>
+          <select id="chapterSelect"></select>
+        </div>
+        <div id="versesContainer" class="verses-container">
+          <!-- Verses here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TAB -->
+    <div id="ai" class="tab-content">
+      <h1 class="page-title">🤖 AI Assistant</h1>
+      <p class="page-subtitle">
+        This demo shows what the AI chat interface will look like. Subscribing here only toggles a flag in <code>localStorage</code>.
+      </p>
+      <div class="ai-lock-box" id="aiLockBox">
+        <p><strong>AI is locked.</strong> Subscribe to unlock the AI assistant demo.</p>
+        <button class="primary-btn" onclick="openSubscriptionModal()">
+          <span>Open subscription</span> <span>⭐</span>
+        </button>
+      </div>
+
+      <div id="aiPremiumArea" style="display:none;">
+        <div class="chat-window">
+          <div id="chatMessages" class="chat-messages">
+            <div class="message bot">
+              👋 Hi! I am your Bible AI assistant demo. When you connect a real backend (like the OpenAI API),
+              this chat box will answer questions about Scripture, prayer, and Christian life.
+            </div>
+          </div>
+        </div>
+        <div class="chat-input">
+          <textarea id="chatInput" placeholder="Ask something about the Bible, prayer, or faith..."></textarea>
+          <button onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHILDREN TAB -->
+    <div id="children" class="tab-content">
+      <h1 class="page-title">👶 Children Stories</h1>
+      <p class="page-subtitle">
+        Choose a story on the left. Each one is written in simple language to help children understand God’s love.
+      </p>
+      <div class="children-layout">
+        <div class="children-list">
+          <button class="story-btn" onclick="showChildStory('noah')">🌧️ Noah's Ark</button>
+          <button class="story-btn" onclick="showChildStory('david')">🪨 David & Goliath</button>
+          <button class="story-btn" onclick="showChildStory('daniel')">🦁 Daniel in the Lions' Den</button>
+          <button class="story-btn" onclick="showChildStory('jonah')">🐋 Jonah and the Big Fish</button>
+          <button class="story-btn" onclick="showChildStory('lostSon')">🏠 The Lost Son</button>
+          <button class="story-btn" onclick="showChildStory('babyJesus')">⭐ The Birth of Jesus</button>
+        </div>
+        <div class="children-story" id="childrenStoryContent">
+          <h3>🌧️ Noah's Ark</h3>
+          <p>
+            God told Noah to build a huge boat called an ark. He brought his family and pairs of every animal inside.
+            When the rain flooded the earth, the ark floated safely. After many days, God made the water go away and
+            set a rainbow in the sky as a promise never to flood the whole earth again.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div> <!-- content -->
+</div> <!-- shell -->
+
+<!-- MODAL -->
+<div id="subscriptionOverlay" class="modal-overlay">
+  <div class="modal">
+    <h2>⭐ Unlock AI Premium (Demo)</h2>
+    <p>In a real app, this is where you would explain pricing and payment. For now, clicking “Subscribe” just unlocks the AI UI on this device.</p>
+    <ul>
+      <li>🙏 Generate sample prayers & devotions</li>
+      <li>📖 Ask Bible questions for study</li>
+      <li>👶 Create prompts for kids Bible learning</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="secondary-btn" onclick="closeSubscriptionModal()">Cancel</button>
+      <button class="primary-btn" onclick="subscribePremium()">Subscribe</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Bible data (demo KJV) ---
+const bibleData = {
+  "Genesis": {
+    "1": [
+      "1 In the beginning God created the heaven and the earth.",
+      "2 And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters.",
+      "3 And God said, Let there be light: and there was light.",
+      "4 And God saw the light, that it was good: and God divided the light from the darkness.",
+      "5 And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day."
+    ]
+  },
+  "Psalms": {
+    "23": [
+      "1 The LORD is my shepherd; I shall not want.",
+      "2 He maketh me to lie down in green pastures: he leadeth me beside the still waters.",
+      "3 He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake.",
+      "4 Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+      "5 Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.",
+      "6 Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."
+    ]
+  },
+  "John": {
+    "3": [
+      "1 There was a man of the Pharisees, named Nicodemus, a ruler of the Jews:",
+      "2 The same came to Jesus by night, and said unto him, Rabbi, we know that thou art a teacher come from God: for no man can do these miracles that thou doest, except God be with him.",
+      "3 Jesus answered and said unto him, Verily, verily, I say unto thee, Except a man be born again, he cannot see the kingdom of God.",
+      "16 For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."
+    ]
+  }
+};
+
+const PREMIUM_KEY = "ai_bible_premium";
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupTabs();
+  initBibleNavigation();
+  initPremium();
+});
+
+function setupTabs() {
+  const tabs = document.querySelectorAll(".tabs button");
+  const tabContents = document.querySelectorAll(".tab-content");
+  const subpages = document.querySelectorAll(".subpage");
+
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.tab;
+
+      tabs.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      tabContents.forEach(p => p.classList.remove("active-page"));
+      subpages.forEach(s => s.classList.remove("active-page"));
+
+      const target = document.getElementById(targetId);
+      if (target) target.classList.add("active-page");
+    });
+  });
+}
+
+function goToTab(tabId) {
+  const btn = document.querySelector('.tabs button[data-tab="' + tabId + '"]');
+  if (btn) btn.click();
+}
+
+function openPage(id) {
+  const tabContents = document.querySelectorAll(".tab-content");
+  const subpages = document.querySelectorAll(".subpage");
+  tabContents.forEach(p => p.classList.remove("active-page"));
+  subpages.forEach(s => s.classList.remove("active-page"));
+  const page = document.getElementById(id);
+  if (page) page.classList.add("active-page");
+
+  const tabs = document.querySelectorAll(".tabs button");
+  tabs.forEach(b => b.classList.remove("active"));
+  const homeBtn = document.querySelector('.tabs button[data-tab="home"]');
+  if (homeBtn) homeBtn.classList.add("active");
+}
+
+function goHome() {
+  const tabContents = document.querySelectorAll(".tab-content");
+  const subpages = document.querySelectorAll(".subpage");
+  tabContents.forEach(p => p.classList.remove("active-page"));
+  subpages.forEach(s => s.classList.remove("active-page"));
+  const home = document.getElementById("home");
+  if (home) home.classList.add("active-page");
+
+  const tabs = document.querySelectorAll(".tabs button");
+  tabs.forEach(b => b.classList.remove("active"));
+  const homeBtn = document.querySelector('.tabs button[data-tab="home"]');
+  if (homeBtn) homeBtn.classList.add("active");
+}
+
+// Bible navigation
+function initBibleNavigation() {
+  const bookSelect = document.getElementById("bookSelect");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const versesContainer = document.getElementById("versesContainer");
+  if (!bookSelect || !chapterSelect || !versesContainer) return;
+
+  Object.keys(bibleData).forEach(book => {
+    const opt = document.createElement("option");
+    opt.value = book;
+    opt.textContent = book;
+    bookSelect.appendChild(opt);
+  });
+
+  bookSelect.addEventListener("change", populateChapters);
+  chapterSelect.addEventListener("change", renderVerses);
+
+  if (bookSelect.options.length > 0) {
+    bookSelect.selectedIndex = 0;
+    populateChapters();
+  }
+}
+
+function populateChapters() {
+  const bookSelect = document.getElementById("bookSelect");
+  const chapterSelect = document.getElementById("chapterSelect");
+  chapterSelect.innerHTML = "";
+  const book = bookSelect.value;
+  const chapters = Object.keys(bibleData[book] || {});
+  chapters.forEach(ch => {
+    const opt = document.createElement("option");
+    opt.value = ch;
+    opt.textContent = ch;
+    chapterSelect.appendChild(opt);
+  });
+  if (chapters.length > 0) chapterSelect.value = chapters[0];
+  renderVerses();
+}
+
+function renderVerses() {
+  const bookSelect = document.getElementById("bookSelect");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const versesContainer = document.getElementById("versesContainer");
+  const book = bookSelect.value;
+  const chapter = chapterSelect.value;
+  versesContainer.innerHTML = "";
+  const verses = (bibleData[book] || {})[chapter] || [];
+  if (!verses.length) {
+    versesContainer.textContent = "No verses available. Extend bibleData for more chapters and books.";
+    return;
+  }
+  verses.forEach(line => {
+    const div = document.createElement("div");
+    div.className = "verse";
+    div.textContent = line;
+    versesContainer.appendChild(div);
+  });
+}
+
+// Children stories
+function showChildStory(key) {
+  const container = document.getElementById("childrenStoryContent");
+  if (!container) return;
+
+  let title = "";
+  let body = "";
+
+  if (key === "noah") {
+    title = "🌧️ Noah's Ark";
+    body = "God told Noah to build a huge boat called an ark. He brought his family and pairs of every animal inside. " +
+           "When the rain flooded the earth, the ark floated safely. After many days, God made the water go away and " +
+           "set a rainbow in the sky as a promise never to flood the whole earth again.";
+  } else if (key === "david") {
+    title = "🪨 David & Goliath";
+    body = "A giant named Goliath frightened the army of Israel. Everyone was afraid except a young shepherd named David. " +
+           "David trusted God, picked up five smooth stones, and faced the giant with only a sling. One stone flew through " +
+           "the air and knocked Goliath down. God used David's faith, not his strength, to win the battle.";
+  } else if (key === "daniel") {
+    title = "🦁 Daniel in the Lions' Den";
+    body = "Daniel loved God and prayed every day. Some men tricked the king into making a law that no one could pray to God. " +
+           "Daniel kept praying, so they threw him into a den of hungry lions. That night God sent an angel to shut the lions' mouths. " +
+           "In the morning, Daniel was still alive! God had protected him.";
+  } else if (key === "jonah") {
+    title = "🐋 Jonah and the Big Fish";
+    body = "God told Jonah to go to Nineveh and warn the people to stop doing wrong. Jonah ran the other way and sailed on a ship. " +
+           "A big storm came, and Jonah was thrown into the sea, where God sent a great fish to swallow him. After three days, the fish spit Jonah out, " +
+           "and he obeyed God at last.";
+  } else if (key === "lostSon") {
+    title = "🏠 The Lost Son";
+    body = "Jesus told a story about a son who left home and wasted all his money. Hungry and alone, he decided to go back to his father. " +
+           "Instead of being angry, the father ran to hug him and had a big celebration. This shows how God gladly forgives us when we return to Him.";
+  } else if (key === "babyJesus") {
+    title = "⭐ The Birth of Jesus";
+    body = "Mary and Joseph traveled to Bethlehem, but there was no room in the inn. Jesus was born in a stable and laid in a manger. " +
+           "Angels told nearby shepherds the good news: a Savior had been born. They hurried to see baby Jesus and praised God with joy.";
+  }
+
+  container.innerHTML = "";
+  const h = document.createElement("h3");
+  h.textContent = title;
+  const p = document.createElement("p");
+  p.textContent = body;
+  container.appendChild(h);
+  container.appendChild(p);
+}
+
+// Premium + AI chat
+function initPremium() {
+  const stored = localStorage.getItem(PREMIUM_KEY);
+  const isPremium = stored === "true";
+  updatePremiumUI(isPremium);
+}
+
+function updatePremiumUI(isPremium) {
+  const lockBox = document.getElementById("aiLockBox");
+  const premiumArea = document.getElementById("aiPremiumArea");
+  if (!lockBox || !premiumArea) return;
+  if (isPremium) {
+    lockBox.style.display = "none";
+    premiumArea.style.display = "block";
+  } else {
+    lockBox.style.display = "block";
+    premiumArea.style.display = "none";
+  }
+}
+
+function openSubscriptionModal() {
+  const overlay = document.getElementById("subscriptionOverlay");
+  if (overlay) overlay.style.display = "flex";
+}
+
+function closeSubscriptionModal() {
+  const overlay = document.getElementById("subscriptionOverlay");
+  if (overlay) overlay.style.display = "none";
+}
+
+function subscribePremium() {
+  localStorage.setItem(PREMIUM_KEY, "true");
+  updatePremiumUI(true);
+  closeSubscriptionModal();
+  alert("Premium activated (demo only). AI assistant unlocked.");
+}
+
+function sendChat() {
+  const input = document.getElementById("chatInput");
+  const container = document.getElementById("chatMessages");
+  if (!input || !container) return;
+  const text = input.value.trim();
+  if (!text) return;
+  appendMessage(container, text, "user");
+  input.value = "";
+  setTimeout(() => {
+    const reply = "This is a demo AI reply. In the real app, this would call your backend or OpenAI API and return a Bible-related answer.";
+    appendMessage(container, reply, "bot");
+    container.scrollTop = container.scrollHeight;
+  }, 400);
+}
+
+function appendMessage(container, text, role) {
+  const div = document.createElement("div");
+  div.className = "message " + role;
+  div.textContent = text;
+  container.appendChild(div);
+}
+</script>
+
+</body>
+</html>
